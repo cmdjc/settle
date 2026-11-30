@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settle</title>
+<style>
+:root{
+  --bg:#F2F3F5; --stage:#FFFFFF; --panel:#FFFFFF; --ink:#14161A; --muted:#6A707B;
+  --line:#DDE0E6; --soft:#ECEEF2; --accent:#2B59FF; --on-accent:#FFFFFF;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1013; --stage:#14171B; --panel:#14171B; --ink:#ECEFF3; --muted:#8B929D;
+    --line:#262B32; --soft:#1D2127; --accent:#7F9BFF; --on-accent:#0E1013;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.app{max-width:1240px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;gap:18px;min-height:40px}
+h1{margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;
+}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected="true"]{background:var(--soft);color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+main{display:grid;grid-template-columns:1fr;gap:14px}
+.stage{
+  position:relative;height:56dvh;min-height:340px;
+  background:var(--stage);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--muted);pointer-events:none}
+
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:20px;display:flex;flex-direction:column;gap:18px;
+}
+.panel h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em}
+.panel p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+#controls{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.rl{display:flex;justify-content:space-between}
+.rl output{color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:0;accent-color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{
+  font:inherit;font-size:14px;padding:10px 16px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line);background:transparent;color:var(--ink);
+}
+.actions button:hover{background:var(--soft)}
+.actions button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.actions button.primary:hover{filter:brightness(1.06)}
+.sound{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+.sound input{accent-color:var(--accent);margin:0}
+
+@media (min-width:880px){
+  main{grid-template-columns:1fr 300px;height:calc(100dvh - 96px);min-height:520px}
+  .stage{height:auto;min-height:0}
+  .panel{overflow:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Settle</h1>
+    <nav id="tabs" role="tablist" aria-label="Simulations"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <canvas id="c"></canvas>
+      <div class="hint" id="hint"></div>
+    </div>
+    <aside class="panel">
+      <div>
+        <h2 id="simTitle"></h2>
+        <p id="simDesc"></p>
+      </div>
+      <div id="controls"></div>
+      <div class="actions">
+        <button id="primary" class="primary" type="button"></button>
+        <button id="secondary" type="button"></button>
+        <button id="tertiary" type="button"></button>
+      </div>
+      <label class="sound"><input type="checkbox" id="snd"> Sound</label>
+    </aside>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<script>

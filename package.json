@@ -1,0 +1,11 @@
+{
+  "name": "settle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Settle: 8 satisfying 3D physics toys in one HTML file (three.js + cannon.js)",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "check": "node scripts/build.js && echo syntax ok",
+    "serve": "npx http-server dist -p 8080"
+  }
+}
